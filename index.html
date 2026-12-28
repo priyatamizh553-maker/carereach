@@ -1,0 +1,373 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#123B63">
+    <meta name="description" content="CareReach helps people discover nearby hospitals, clinics, pharmacies and primary health centres across Tamil Nadu.">
+
+    <title>CareReach | Healthcare Access Made Easier</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="assets/leaflet/leaflet.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <header class="navbar">
+
+        <div class="brand">
+            <div class="brand-icon">✚</div>
+            <span>CareReach</span>
+        </div>
+
+        <nav class="navigation">
+            <a href="#home" class="nav-link active">Home</a>
+            <a href="#explore" class="nav-link">Explore</a>
+            <a href="#about" class="nav-link">About</a>
+        </nav>
+
+        <div class="nav-right">
+
+            <span id="networkStatus" class="network-status">
+                <span class="status-dot"></span>
+                Checking...
+            </span>
+
+            <button id="locateBtn" class="location-button">
+                <span>⌖</span> My Location
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-container" id="home">
+
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <span class="eyebrow">
+                    HEALTHCARE ACCESS FOR EVERYONE
+                </span>
+
+                <h1>
+                    Find healthcare.<br>
+                    <span>Reach care faster.</span>
+                </h1>
+
+                <p>
+                    Discover nearby hospitals, primary health centres,
+                    clinics and pharmacies across Tamil Nadu.
+                </p>
+
+                <a href="#explore" class="explore-button">
+                    Explore Healthcare <span>→</span>
+                </a>
+
+            </div>
+
+            <div class="hero-visual">
+
+                <div class="visual-circle">
+                    <span class="medical-symbol">✚</span>
+                    <span class="visual-text">Care for everyone</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- MAP DASHBOARD -->
+        <section id="explore" class="dashboard-section">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        EXPLORE YOUR AREA
+                    </span>
+
+                    <h2>Healthcare Explorer</h2>
+
+                    <p>
+                        Find medical facilities across Tamil Nadu.
+                    </p>
+
+                </div>
+
+                <div class="coverage-label">
+                    <span class="coverage-dot"></span>
+                    Tamil Nadu Coverage
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-layout">
+
+
+                <!-- SIDEBAR -->
+                <aside class="sidebar">
+
+                    <h3>Find a facility</h3>
+
+
+                    <!-- SEARCH -->
+                    <div class="search-box">
+
+                        <span>⌕</span>
+
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Search facilities..."
+                            autocomplete="off"
+                        >
+
+                    </div>
+
+
+                    <!-- CATEGORY FILTER -->
+                    <div class="filter-heading">
+                        <h4>Facility categories</h4>
+                    </div>
+
+
+                    <div class="category-list">
+
+                        <button
+                            class="category-btn active"
+                            data-category="all"
+                            type="button">
+                            <span>◈</span>
+                            All facilities
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="hospital"
+                            type="button">
+                            <span>✚</span>
+                            Hospitals
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="clinic"
+                            type="button">
+                            <span>♡</span>
+                            Clinics
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="pharmacy"
+                            type="button">
+                            <span>⚕</span>
+                            Pharmacies
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="phc"
+                            type="button">
+                            <span>✛</span>
+                            Primary Health Centres
+                        </button>
+
+                    </div>
+
+
+                    <!-- FACILITY LIST -->
+                    <div class="facility-heading">
+
+                        <h4>Healthcare facilities</h4>
+
+                        <span id="resultCount">0</span>
+
+                    </div>
+
+
+                    <div id="facilityList">
+
+                        <div class="empty-state">
+
+                            <span>⌕</span>
+
+                            <p>
+                                Search for healthcare facilities.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </aside>
+
+
+                <!-- MAP PANEL -->
+                <div class="map-panel">
+
+
+                    <!-- MAP TOOLBAR -->
+                    <div class="map-toolbar">
+
+                        <div>
+
+                            <span class="map-title">
+                                Tamil Nadu Map
+                            </span>
+
+                            <span class="map-subtitle">
+                                Interactive healthcare map
+                            </span>
+
+                        </div>
+
+                        <button
+                            id="resetMapBtn"
+                            class="reset-button"
+                            type="button">
+                            Reset map
+                        </button>
+
+                    </div>
+
+
+                    <!-- LEAFLET MAP -->
+                    <div id="map"></div>
+
+
+                    <!-- MAP LEGEND -->
+                    <div class="map-legend">
+
+                        <span>
+                            <i class="legend-icon hospital-icon"></i>
+                            Hospital
+                        </span>
+
+                        <span>
+                            <i class="legend-icon clinic-icon"></i>
+                            Clinic
+                        </span>
+
+                        <span>
+                            <i class="legend-icon pharmacy-icon"></i>
+                            Pharmacy
+                        </span>
+
+                        <span>
+                            <i class="legend-icon phc-icon"></i>
+                            PHC
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- OFFLINE INFORMATION -->
+        <section class="offline-section">
+
+            <div class="offline-icon">⌁</div>
+
+            <div>
+
+                <h3>
+                    Healthcare access, even offline.
+                </h3>
+
+                <p>
+                    CareReach is designed to make saved healthcare
+                    information accessible even when internet
+                    connectivity is unavailable.
+                </p>
+
+            </div>
+
+            <span class="offline-badge">
+                Offline-ready design
+            </span>
+
+        </section>
+
+
+        <!-- ABOUT SECTION -->
+        <section id="about" class="about-section">
+
+            <span class="eyebrow">
+                ABOUT CARE REACH
+            </span>
+
+            <h2>
+                Healthcare should be accessible to everyone.
+            </h2>
+
+            <p>
+                CareReach is a healthcare mapping project designed
+                to improve access to medical facilities, especially
+                in areas with limited internet connectivity.
+            </p>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+
+            <div class="brand">
+
+                <div class="brand-icon">✚</div>
+
+                <span>CareReach</span>
+
+            </div>
+
+            <p>
+                Find Care. Reach Care. Anywhere.
+            </p>
+
+            <p class="copyright">
+                © 2026 CareReach. Educational project.
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <!-- LEAFLET LIBRARY -->
+    <script src="assets/leaflet/leaflet.js"></script>
+
+    <!-- CARE REACH JAVASCRIPT FILES -->
+    <script src="js/storage.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/healthcare.js"></script>
+    <script src="js/offline.js"></script>
+    <script src="app.js"></script>
+
+</body>
+
+</html>

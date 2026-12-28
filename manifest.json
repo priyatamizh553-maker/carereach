@@ -1,0 +1,11 @@
+{
+    "name": "CareReach Healthcare Mapping",
+    "short_name": "CareReach",
+    "description": "Offline-first healthcare facility mapping system for Tamil Nadu",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#F4F8FB",
+    "theme_color": "#123B63",
+    "orientation": "any"
+}
