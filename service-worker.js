@@ -1,12 +1,11 @@
-/* =====================================
+﻿/* =====================================
    CAREREACH - SERVICE WORKER
+   Offline-first healthcare directory
 ===================================== */
 
-// Increase this number when the list of files below changes
 const CACHE_PREFIX = 'carereach-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'v2';
+const CACHE_NAME = CACHE_PREFIX + 'v4';
 
-// The files that index.html really loads
 const APP_FILES = [
     './',
     './index.html',
@@ -15,14 +14,14 @@ const APP_FILES = [
     './leaflet.js',
     './storage.js',
     './map.js',
+    './healthcare-data.js',
     './healthcare.js',
     './offline.js',
     './app.js',
-    './js/firebase.js',
-    './js/firebase-config.js',
-    './js/auth.js',
     './manifest.json',
     './favicon.svg',
+    './js/firebase.js',
+    './js/auth.js',
     './images/marker-icon.png',
     './images/marker-icon-2x.png',
     './images/marker-shadow.png',
@@ -31,16 +30,46 @@ const APP_FILES = [
 ];
 
 
-// Install: save a fresh copy of every app file
+// INSTALL
 self.addEventListener('install', event => {
 
     event.waitUntil(
 
-        caches.open(CACHE_NAME).then(cache =>
-            cache.addAll(
-                APP_FILES.map(file => new Request(file, { cache: 'reload' }))
-            )
-        )
+        caches.open(CACHE_NAME).then(async cache => {
+
+            await Promise.all(
+
+                APP_FILES.map(async file => {
+
+                    try {
+
+                        const response = await fetch(file, {
+                            cache: 'reload'
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+
+                        await cache.put(file, response);
+
+                        console.log('Cached:', file);
+
+                    } catch (error) {
+
+                        console.warn(
+                            'Could not cache:',
+                            file,
+                            error
+                        );
+
+                    }
+
+                })
+
+            );
+
+        })
 
     );
 
@@ -49,19 +78,26 @@ self.addEventListener('install', event => {
 });
 
 
-// Activate: remove older CareReach app caches only
+// ACTIVATE
 self.addEventListener('activate', event => {
 
     event.waitUntil(
 
         caches.keys().then(keys =>
+
             Promise.all(
+
                 keys
+
                     .filter(key =>
-                        key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME
+                        key.startsWith(CACHE_PREFIX) &&
+                        key !== CACHE_NAME
                     )
+
                     .map(key => caches.delete(key))
+
             )
+
         )
 
     );
@@ -71,50 +107,55 @@ self.addEventListener('activate', event => {
 });
 
 
-// Fetch: try the internet first, use the saved copy if that fails
+// FETCH
 self.addEventListener('fetch', event => {
 
     const request = event.request;
-    const url = new URL(request.url);
 
-    // Only handle our own files (not map tiles or Firebase)
-    if (
-        request.method !== 'GET' ||
-        url.origin !== self.location.origin
-    ) {
+    if (request.method !== 'GET') {
         return;
     }
 
-    event.respondWith(networkFirst(request));
+    const url = new URL(request.url);
 
-});
-
-
-async function networkFirst(request) {
-
-    const cache = await caches.open(CACHE_NAME);
-
-    try {
-
-        // 'no-cache' asks the server whether the file has changed
-        const response = await fetch(request, { cache: 'no-cache' });
-
-        if (response.ok) {
-            await cache.put(request, response.clone());
-        }
-
-        return response;
-
-    } catch (error) {
-
-        const saved = await cache.match(request);
-
-        if (saved) {
-            return saved;
-        }
-
-        throw error;
-
+    if (url.origin !== self.location.origin) {
+        return;
     }
 
-}
+    event.respondWith(
+
+        caches.match(request).then(cachedResponse => {
+
+            if (cachedResponse) {
+                return cachedResponse;
+            }
+
+            return fetch(request).then(response => {
+
+                if (response.ok) {
+
+                    const copy = response.clone();
+
+                    caches.open(CACHE_NAME).then(cache => {
+                        cache.put(request, copy);
+                    });
+
+                }
+
+                return response;
+
+            }).catch(() => {
+
+                if (request.mode === 'navigate') {
+                    return caches.match('./index.html');
+                }
+
+                return Response.error();
+
+            });
+
+        })
+
+    );
+
+});

@@ -2,11 +2,13 @@
 /* =========================================
    CAREREACH - HEALTHCARE FACILITY SYSTEM
    Local-first version
+   Tamil Nadu CMCHIS facility dataset
    No Overpass API requests
 ========================================= */
 
+
 // =========================================
-// 1. LOCAL HEALTHCARE DATA
+// 1. DEMONSTRATION DATA
 // =========================================
 
 const demoHealthcareFacilities = [
@@ -18,7 +20,9 @@ const demoHealthcareFacilities = [
         address: "Madurai, Tamil Nadu",
         phone: "Not available",
         latitude: 9.9252,
-        longitude: 78.1198
+        longitude: 78.1198,
+        ownership: "Govt",
+        district: "Madurai"
     },
 
     {
@@ -28,7 +32,9 @@ const demoHealthcareFacilities = [
         address: "Trichy, Tamil Nadu",
         phone: "Not available",
         latitude: 10.7905,
-        longitude: 78.7047
+        longitude: 78.7047,
+        ownership: "Pvt",
+        district: "Tiruchirappalli"
     },
 
     {
@@ -38,7 +44,9 @@ const demoHealthcareFacilities = [
         address: "Coimbatore, Tamil Nadu",
         phone: "Not available",
         latitude: 11.0168,
-        longitude: 76.9558
+        longitude: 76.9558,
+        ownership: "Pvt",
+        district: "Coimbatore"
     },
 
     {
@@ -48,7 +56,9 @@ const demoHealthcareFacilities = [
         address: "Salem, Tamil Nadu",
         phone: "Not available",
         latitude: 11.6643,
-        longitude: 78.1460
+        longitude: 78.1460,
+        ownership: "Govt",
+        district: "Salem"
     },
 
     {
@@ -58,17 +68,96 @@ const demoHealthcareFacilities = [
         address: "Chennai, Tamil Nadu",
         phone: "Not available",
         latitude: 13.0827,
-        longitude: 80.2707
+        longitude: 80.2707,
+        ownership: "Pvt",
+        district: "Chennai"
     }
 
 ];
 
 
 // =========================================
-// 2. APPLICATION DATA
+// 2. CONVERT CSV DATA INTO APPLICATION DATA
 // =========================================
 
-let healthcareFacilities = [...demoHealthcareFacilities];
+function detectFacilityCategory(name) {
+
+    const facilityName = String(name || "").toLowerCase();
+
+    if (
+        /\b(uphc|phc|primary health cent(re|er))\b/i.test(facilityName)
+    ) {
+        return "phc";
+    }
+
+    if (
+        /\b(pharmacy|medical store|drug store)\b/i.test(facilityName)
+    ) {
+        return "pharmacy";
+    }
+
+    if (
+        /\b(clinic|dispensary)\b/i.test(facilityName)
+    ) {
+        return "clinic";
+    }
+
+    return "hospital";
+}
+
+
+function convertHealthcareData(item, index) {
+
+    const name =
+        item.hospital_name || "Unnamed facility";
+
+    return {
+
+        id:
+            item.entity_code || `care-${index + 1}`,
+
+        name: name,
+
+        category:
+            detectFacilityCategory(name),
+
+        address: [
+            item.address,
+            item.district,
+            "Tamil Nadu"
+        ]
+            .filter(Boolean)
+            .join(", "),
+
+        phone: "Not listed",
+
+        // Coordinates are not provided in the source CSV.
+        latitude: null,
+        longitude: null,
+
+        ownership:
+            item.pvt_govt || "Not specified",
+
+        district:
+            item.district || "",
+
+        services:
+            item
+
+    };
+
+}
+
+
+// =========================================
+// 3. APPLICATION DATA
+// =========================================
+
+let healthcareFacilities =
+    Array.isArray(window.careReachFacilities)
+        ? window.careReachFacilities.map(convertHealthcareData)
+        : [...demoHealthcareFacilities];
+
 
 let selectedCategory = "all";
 
@@ -76,7 +165,7 @@ let searchText = "";
 
 
 // =========================================
-// 3. HTML ELEMENTS
+// 4. HTML ELEMENTS
 // =========================================
 
 const searchInput =
@@ -93,7 +182,7 @@ const categoryButtons =
 
 
 // =========================================
-// 4. CATEGORY ICONS
+// 5. CATEGORY ICONS
 // =========================================
 
 const categoryIcons = {
@@ -110,7 +199,7 @@ const categoryIcons = {
 
 
 // =========================================
-// 5. SAFE TEXT HANDLING
+// 6. SAFE TEXT HANDLING
 // =========================================
 
 function escapeHealthcareText(value) {
@@ -131,9 +220,45 @@ function escapeHealthcareText(value) {
 
 
 // =========================================
-// 6. LOAD HEALTHCARE FACILITIES
+// 7. OWNERSHIP INFORMATION
 // =========================================
 
+function getOwnershipDetails(ownership) {
+
+    const value =
+        String(ownership || "").trim().toLowerCase();
+
+    if (value === "govt" || value === "government") {
+
+        return {
+            label: "Government",
+            className: "government"
+        };
+
+    }
+
+    if (value === "pvt" || value === "private") {
+
+        return {
+            label: "Private",
+            className: "private"
+        };
+
+    }
+
+    return {
+        label: "Not specified",
+        className: "unknown"
+    };
+
+}
+
+
+// =========================================
+// 8. LOAD HEALTHCARE FACILITIES
+// =========================================
+
+// Uses local dataset.
 // No automatic Overpass API request.
 // Existing saved records are not deleted.
 
@@ -151,6 +276,9 @@ async function fetchHealthcareFacilities() {
 
     }
 
+    window.healthcareFacilities =
+        healthcareFacilities;
+
     console.log(
         "Healthcare facilities available:",
         healthcareFacilities.length
@@ -162,7 +290,7 @@ async function fetchHealthcareFacilities() {
 
 
 // =========================================
-// 7. FILTER FACILITIES
+// 9. FILTER FACILITIES
 // =========================================
 
 function filterHealthcareFacilities() {
@@ -178,6 +306,13 @@ function filterHealthcareFacilities() {
         const address =
             String(facility.address || "").toLowerCase();
 
+        const district =
+            String(facility.district || "").toLowerCase();
+
+        const ownership =
+            getOwnershipDetails(facility.ownership)
+                .label.toLowerCase();
+
         const matchesCategory =
 
             selectedCategory === "all" ||
@@ -190,7 +325,11 @@ function filterHealthcareFacilities() {
 
             category.includes(searchText) ||
 
-            address.includes(searchText);
+            address.includes(searchText) ||
+
+            district.includes(searchText) ||
+
+            ownership.includes(searchText);
 
         return matchesCategory && matchesSearch;
 
@@ -200,7 +339,7 @@ function filterHealthcareFacilities() {
 
 
 // =========================================
-// 8. CLEAR MAP MARKERS
+// 10. CLEAR MAP MARKERS
 // =========================================
 
 function clearHealthcareMapMarkers() {
@@ -215,9 +354,130 @@ function clearHealthcareMapMarkers() {
 
 }
 
+// =========================================
+// AUTOMATIC DISTRICT MAP ZOOM
+// =========================================
+
+function zoomToSearchedDistrict() {
+
+    if (
+        typeof map === "undefined" ||
+        !map ||
+        !searchText
+    ) {
+        return;
+    }
+
+    const districtLocations = {
+
+        "ariyalur": [11.1401, 79.0786],
+
+        "chennai": [13.0827, 80.2707],
+
+        "coimbatore": [11.0168, 76.9558],
+
+        "madurai": [9.9252, 78.1198],
+
+        "salem": [11.6643, 78.1460],
+
+        "tiruchirappalli": [10.7905, 78.7047],
+
+        "trichy": [10.7905, 78.7047],
+
+        "thanjavur": [10.7870, 79.1378],
+
+        "tirunelveli": [8.7139, 77.7567],
+
+        "vellore": [12.9165, 79.1325],
+
+        "erode": [11.3410, 77.7172],
+
+        "dindigul": [10.3673, 77.9803],
+
+        "theni": [10.0104, 77.4768],
+
+        "karur": [10.9601, 78.0766],
+
+        "namakkal": [11.2194, 78.1678],
+
+        "dharmapuri": [12.1277, 78.1579],
+
+        "krishnagiri": [12.5186, 78.2137],
+
+        "tiruppur": [11.1085, 77.3411],
+
+        "kanchipuram": [12.8342, 79.7036],
+
+        "chengalpattu": [12.6819, 79.9888],
+
+        "cuddalore": [11.7480, 79.7714],
+
+        "villupuram": [11.9401, 79.4861],
+
+        "kallakurichi": [11.7380, 78.9639],
+
+        "ranipet": [12.9273, 79.3333],
+
+        "tirupattur": [12.4960, 78.5730],
+
+        "thiruvallur": [13.1439, 79.9089],
+
+        "tiruvallur": [13.1439, 79.9089],
+
+        "tiruvannamalai": [12.2253, 79.0747],
+
+        "perambalur": [11.2324, 78.8801],
+
+        "pudukkottai": [10.3797, 78.8208],
+
+        "sivaganga": [9.8433, 78.4809],
+
+        "ramanathapuram": [9.3639, 78.8395],
+
+        "virudhunagar": [9.5680, 77.9624],
+
+        "thoothukudi": [8.7642, 78.1348],
+
+        "tuticorin": [8.7642, 78.1348],
+
+        "tenkasi": [8.9590, 77.3152],
+
+        "kanyakumari": [8.0883, 77.5385],
+
+        "nilgiris": [11.4102, 76.6950],
+
+        "the nilgiris": [11.4102, 76.6950],
+
+        "mayiladuthurai": [11.1035, 79.6550],
+
+        "nagapattinam": [10.7672, 79.8449],
+
+        "tiruvarur": [10.7727, 79.6368]
+    };
+
+    const district = Object.keys(districtLocations)
+        .find(name => searchText === name);
+
+    if (district) {
+
+        map.setView(
+            districtLocations[district],
+            11,
+            { animate: true }
+        );
+
+        console.log(
+            "Map moved to district:",
+            district
+        );
+
+    }
+
+}
+
 
 // =========================================
-// 9. DISPLAY FACILITY CARDS
+// 11. DISPLAY FACILITY CARDS
 // =========================================
 
 function displayHealthcareFacilities() {
@@ -280,6 +540,9 @@ function displayHealthcareFacilities() {
             const icon =
                 categoryIcons[category] || "✚";
 
+            const ownership =
+                getOwnershipDetails(facility.ownership);
+
             return `
 
                 <button
@@ -307,13 +570,26 @@ function displayHealthcareFacilities() {
                             ${escapeHealthcareText(facility.address)}
                         </p>
 
-                        <span class="facility-category">
+                        <div class="facility-badges">
 
-                            ${escapeHealthcareText(
-                                category.toUpperCase()
-                            )}
+                            <span class="facility-category">
 
-                        </span>
+                                ${escapeHealthcareText(
+                                    category.toUpperCase()
+                                )}
+
+                            </span>
+
+                            <span class="
+                                facility-ownership
+                                ${ownership.className}
+                            ">
+
+                                ${ownership.label}
+
+                            </span>
+
+                        </div>
 
                     </div>
 
@@ -326,11 +602,24 @@ function displayHealthcareFacilities() {
         }).join("");
 
 
-    // Add map markers
+    // Add markers only when coordinates are valid.
 
     filteredFacilities.forEach(facility => {
 
+        const latitude = facility.latitude;
+        const longitude = facility.longitude;
+
+        const hasCoordinates =
+
+            latitude !== null &&
+            latitude !== undefined &&
+            longitude !== null &&
+            longitude !== undefined &&
+            Number.isFinite(Number(latitude)) &&
+            Number.isFinite(Number(longitude));
+
         if (
+            hasCoordinates &&
             typeof addFacilityMarker === "function"
         ) {
 
@@ -339,17 +628,27 @@ function displayHealthcareFacilities() {
         }
 
     });
+    // Automatically zoom to a searched district
+zoomToSearchedDistrict();
 
 }
 
 
 // =========================================
-// 10. FACILITY CARD CLICK
+// 12. FACILITY CARD CLICK
 // =========================================
 
 function activateFacilityCards() {
 
     if (!facilityList) return;
+
+    // Prevent adding duplicate click listeners.
+
+    if (facilityList.dataset.clickListenerAdded === "true") {
+        return;
+    }
+
+    facilityList.dataset.clickListenerAdded = "true";
 
     facilityList.addEventListener(
         "click",
@@ -371,27 +670,48 @@ function activateFacilityCards() {
 
             if (!facility) return;
 
-            const latitude =
-                Number(facility.latitude);
+            const latitude = facility.latitude;
+            const longitude = facility.longitude;
 
-            const longitude =
-                Number(facility.longitude);
+            // Check that real coordinates exist.
+            // Null coordinates must not become 0, 0.
+
+            const hasCoordinates =
+
+                latitude !== null &&
+                latitude !== undefined &&
+                longitude !== null &&
+                longitude !== undefined &&
+                Number.isFinite(Number(latitude)) &&
+                Number.isFinite(Number(longitude));
 
             if (
+                hasCoordinates &&
                 typeof map !== "undefined" &&
-                map &&
-                Number.isFinite(latitude) &&
-                Number.isFinite(longitude)
+                map
             ) {
 
-                // No animation, so the popup opens in the right place
                 map.setView(
-                    [latitude, longitude],
+                    [
+                        Number(latitude),
+                        Number(longitude)
+                    ],
                     15,
                     { animate: false }
                 );
 
-                openFacilityPopup(facility.id);
+                if (typeof openFacilityPopup === "function") {
+
+                    openFacilityPopup(facility.id);
+
+                }
+
+            } else {
+
+                console.log(
+                    "Location coordinates are not available for:",
+                    facility.name
+                );
 
             }
 
@@ -402,7 +722,7 @@ function activateFacilityCards() {
 
 
 // =========================================
-// 11. SEARCH
+// 13. SEARCH
 // =========================================
 
 if (searchInput) {
@@ -423,7 +743,7 @@ if (searchInput) {
 
 
 // =========================================
-// 12. CATEGORY FILTER
+// 14. CATEGORY FILTER
 // =========================================
 
 categoryButtons.forEach(button => {
@@ -452,7 +772,7 @@ categoryButtons.forEach(button => {
 
 
 // =========================================
-// 13. RESET SEARCH
+// 15. RESET SEARCH
 // =========================================
 
 function resetHealthcareSearch() {
@@ -485,7 +805,7 @@ function resetHealthcareSearch() {
 
 
 // =========================================
-// 14. INITIALIZE SYSTEM
+// 16. INITIALIZE SYSTEM
 // =========================================
 
 function initializeHealthcareSystem() {
@@ -499,15 +819,29 @@ function initializeHealthcareSystem() {
     );
 
     console.log(
-        "Demonstration facilities:",
+        "Total healthcare facilities:",
         healthcareFacilities.length
+    );
+
+    console.log(
+        "Government facilities:",
+        healthcareFacilities.filter(f =>
+            getOwnershipDetails(f.ownership).className === "government"
+        ).length
+    );
+
+    console.log(
+        "Private facilities:",
+        healthcareFacilities.filter(f =>
+            getOwnershipDetails(f.ownership).className === "private"
+        ).length
     );
 
 }
 
 
 // =========================================
-// 15. GLOBAL FUNCTIONS
+// 17. GLOBAL FUNCTIONS
 // =========================================
 
 window.healthcareFacilities =
@@ -526,7 +860,9 @@ window.resetHealthcareSearch =
     resetHealthcareSearch;
 
 
-// Initialize after the HTML is ready
+// =========================================
+// 18. INITIALIZE AFTER HTML LOAD
+// =========================================
 
 if (document.readyState === "loading") {
 
