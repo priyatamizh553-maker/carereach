@@ -12,14 +12,11 @@ const map = L.map('map').setView(
     7
 );
 
-// OpenStreetMap tiles using CARTO
+// OpenStreetMap tiles - No API key required
 L.tileLayer(
-    'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     {
-        attribution:
-            '&copy; OpenStreetMap contributors &copy; CARTO',
-
-        subdomains: 'abcd',
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19
     }
 ).addTo(map);
@@ -102,7 +99,6 @@ function addFacilityMarker(facility) {
     // Create map marker
     const marker = L.circleMarker(
         [latitude, longitude],
-
         {
             radius: 8,
             color: color,
@@ -116,24 +112,22 @@ function addFacilityMarker(facility) {
     // Facility popup information
     marker.bindPopup(`
         <div class="facility-popup">
-
-<h3>${escapeMapText(facility.name)}</h3>
+            <h3>${escapeMapText(facility.name)}</h3>
 
             <p>
                 <strong>Category:</strong>
                 ${escapeMapText(category)}
             </p>
 
-<p>
+            <p>
                 <strong>Address:</strong>
                 ${escapeMapText(facility.address)}
-</p>
+            </p>
 
             <p>
                 <strong>Phone:</strong>
                 ${escapeMapText(facility.phone)}
             </p>
-
         </div>
     `);
 
