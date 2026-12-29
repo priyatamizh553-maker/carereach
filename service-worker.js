@@ -2,31 +2,45 @@
    CAREREACH - SERVICE WORKER
 ===================================== */
 
-const CACHE_NAME = 'carereach-shell-v1';
+// Increase this number when the list of files below changes
+const CACHE_PREFIX = 'carereach-shell-';
+const CACHE_NAME = CACHE_PREFIX + 'v2';
 
+// The files that index.html really loads
 const APP_FILES = [
     './',
     './index.html',
-    './css/style.css',
-    './js/map.js',
-    './js/app.js',
-    './js/healthcare.js',
-    './js/storage.js',
-    './js/offline.js',
-    './manifest.json'
+    './style.css',
+    './leaflet.css',
+    './leaflet.js',
+    './storage.js',
+    './map.js',
+    './healthcare.js',
+    './offline.js',
+    './app.js',
+    './js/firebase.js',
+    './js/firebase-config.js',
+    './js/auth.js',
+    './manifest.json',
+    './favicon.svg',
+    './images/marker-icon.png',
+    './images/marker-icon-2x.png',
+    './images/marker-shadow.png',
+    './images/layers.png',
+    './images/layers-2x.png'
 ];
 
 
-// Install and cache application files
+// Install: save a fresh copy of every app file
 self.addEventListener('install', event => {
 
     event.waitUntil(
 
-        caches.open(CACHE_NAME).then(cache => {
-
-            return cache.addAll(APP_FILES);
-
-        })
+        caches.open(CACHE_NAME).then(cache =>
+            cache.addAll(
+                APP_FILES.map(file => new Request(file, { cache: 'reload' }))
+            )
+        )
 
     );
 
@@ -35,22 +49,20 @@ self.addEventListener('install', event => {
 });
 
 
-// Remove old cache versions
+// Activate: remove older CareReach app caches only
 self.addEventListener('activate', event => {
 
     event.waitUntil(
 
-        caches.keys().then(keys => {
-
-            return Promise.all(
-
+        caches.keys().then(keys =>
+            Promise.all(
                 keys
-                    .filter(key => key !== CACHE_NAME)
+                    .filter(key =>
+                        key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME
+                    )
                     .map(key => caches.delete(key))
-
-            );
-
-        })
+            )
+        )
 
     );
 
@@ -59,48 +71,50 @@ self.addEventListener('activate', event => {
 });
 
 
-// Handle website requests
+// Fetch: try the internet first, use the saved copy if that fails
 self.addEventListener('fetch', event => {
 
     const request = event.request;
+    const url = new URL(request.url);
 
-    if (request.method !== 'GET') {
+    // Only handle our own files (not map tiles or Firebase)
+    if (
+        request.method !== 'GET' ||
+        url.origin !== self.location.origin
+    ) {
         return;
     }
 
-    const url = new URL(request.url);
+    event.respondWith(networkFirst(request));
 
-    // Handle local application files
-    if (url.origin === self.location.origin) {
+});
 
-        event.respondWith(
 
-            caches.match(request).then(cached => {
+async function networkFirst(request) {
 
-                if (cached) {
-                    return cached;
-                }
+    const cache = await caches.open(CACHE_NAME);
 
-                return fetch(request).then(response => {
+    try {
 
-                    if (response.ok) {
+        // 'no-cache' asks the server whether the file has changed
+        const response = await fetch(request, { cache: 'no-cache' });
 
-                        const copy = response.clone();
+        if (response.ok) {
+            await cache.put(request, response.clone());
+        }
 
-                        caches.open(CACHE_NAME).then(cache => {
-                            cache.put(request, copy);
-                        });
+        return response;
 
-                    }
+    } catch (error) {
 
-                    return response;
+        const saved = await cache.match(request);
 
-                });
+        if (saved) {
+            return saved;
+        }
 
-            })
-
-        );
+        throw error;
 
     }
 
-});
+}

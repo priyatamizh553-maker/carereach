@@ -384,10 +384,14 @@ function activateFacilityCards() {
                 Number.isFinite(longitude)
             ) {
 
+                // No animation, so the popup opens in the right place
                 map.setView(
                     [latitude, longitude],
-                    15
+                    15,
+                    { animate: false }
                 );
+
+                openFacilityPopup(facility.id);
 
             }
 

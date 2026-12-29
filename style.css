@@ -877,3 +877,34 @@ body {
 .empty-state p {
     margin-top: 8px;
 }
+
+
+/* =====================================
+   MENU: tablet and narrow windows
+===================================== */
+
+@media (max-width: 950px) {
+
+    .navbar {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .nav-right {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+}
+
+.tile-notice {
+    max-width: 220px;
+    padding: 8px 10px;
+    background: #ffffff;
+    border: 1px solid #E45F65;
+    border-radius: 8px;
+    color: #123B63;
+    font-size: 12px;
+}

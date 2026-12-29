@@ -13,8 +13,7 @@ const map = L.map('map').setView(
 );
 
 // OpenStreetMap tiles - No API key required
-// OpenStreetMap tiles - No API key required
-L.tileLayer(
+const tileLayer = L.tileLayer(
     'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     {
         attribution: '&copy; OpenStreetMap contributors',
@@ -23,11 +22,46 @@ L.tileLayer(
 ).addTo(map);
 
 
+// Show a small notice if map tiles cannot be loaded
+const tileNotice = L.control({ position: 'topright' });
+
+tileNotice.onAdd = () => {
+
+    const box = L.DomUtil.create('div', 'tile-notice');
+
+    box.textContent =
+        'Map background could not load. Check your internet connection.';
+
+    box.hidden = true;
+
+    return box;
+
+};
+
+tileNotice.addTo(map);
+
+tileLayer.on('tileerror', () => {
+
+    tileNotice.getContainer().hidden = false;
+
+});
+
+tileLayer.on('tileload', () => {
+
+    tileNotice.getContainer().hidden = true;
+
+});
+
+
 // =====================================
 // HEALTHCARE MARKER GROUP
 // =====================================
 
 const facilityMarkers = L.layerGroup().addTo(map);
+
+
+// Remember each marker by facility id
+const markersById = new Map();
 
 
 // Marker colors for facility categories
@@ -136,6 +170,8 @@ function addFacilityMarker(facility) {
     // Add marker to map
     facilityMarkers.addLayer(marker);
 
+    markersById.set(String(facility.id), marker);
+
     return marker;
 
 }
@@ -148,6 +184,23 @@ function addFacilityMarker(facility) {
 function clearFacilityMarkers() {
 
     facilityMarkers.clearLayers();
+
+    markersById.clear();
+
+}
+
+
+// =====================================
+// OPEN A FACILITY POPUP
+// =====================================
+
+function openFacilityPopup(id) {
+
+    const marker = markersById.get(String(id));
+
+    if (marker) {
+        marker.openPopup();
+    }
 
 }
 
