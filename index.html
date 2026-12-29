@@ -1,0 +1,865 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#123B63">
+    <meta name="description"
+        content="CareReach helps people discover hospitals, clinics, pharmacies and primary health centres across Tamil Nadu.">
+
+    <title>CareReach | Healthcare Access Made Easier</title>
+
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="stylesheet" href="./leaflet.css">
+<link rel="stylesheet" href="./style.css">
+
+    <style>
+        /* Authentication popup */
+
+        .auth-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .auth-modal.active {
+            display: flex;
+        }
+
+        .auth-box {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 30px;
+            border-radius: 16px;
+            position: relative;
+            color: #123B63;
+        }
+
+        .auth-box h2 {
+            margin-bottom: 10px;
+        }
+
+        .auth-box input {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            margin: 12px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .auth-submit {
+            width: 100%;
+            padding: 13px;
+            margin-top: 12px;
+            background: #123B63;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .auth-close {
+            position: absolute;
+            right: 15px;
+            top: 12px;
+            border: none;
+            background: none;
+            font-size: 25px;
+            cursor: pointer;
+        }
+
+        .auth-switch {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .auth-switch button {
+            background: none;
+            border: none;
+            color: #1768a5;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #authMessage {
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        #userGreeting {
+            color: #123B63;
+            font-weight: bold;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <header class="navbar">
+
+        <div class="brand">
+            <div class="brand-icon">✚</div>
+            <span>CareReach</span>
+        </div>
+
+        <nav class="navigation">
+            <a href="#home" class="nav-link active">Home</a>
+            <a href="#explore" class="nav-link">Explore</a>
+            <a href="#about" class="nav-link">About</a>
+        </nav>
+
+        <div class="nav-right">
+
+            <span id="networkStatus" class="network-status">
+                <span class="status-dot"></span>
+                Checking...
+            </span>
+
+            <span id="userGreeting" hidden></span>
+
+            <button id="loginBtn"
+                class="location-button"
+                type="button">
+                Login
+            </button>
+
+            <button id="registerBtn"
+                class="location-button"
+                type="button">
+                Register
+            </button>
+
+            <button id="logoutBtn"
+                class="location-button"
+                type="button"
+                hidden>
+                Logout
+            </button>
+
+            <button id="locateBtn"
+                class="location-button"
+                type="button">
+                <span>⌖</span> My Location
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-container" id="home">
+
+
+        <!-- HERO SECTION -->
+
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <span class="eyebrow">
+                    HEALTHCARE ACCESS FOR EVERYONE
+                </span>
+
+                <h1>
+                    Find healthcare.<br>
+                    <span>Reach care faster.</span>
+                </h1>
+
+                <p>
+                    Discover nearby hospitals, primary health centres,
+                    clinics and pharmacies across Tamil Nadu.
+                </p>
+
+                <a href="#explore" class="explore-button">
+                    Explore Healthcare <span>→</span>
+                </a>
+
+            </div>
+
+            <div class="hero-visual">
+
+                <div class="visual-circle">
+                    <span class="medical-symbol">✚</span>
+                    <span class="visual-text">Care for everyone</span>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HEALTHCARE MAP DASHBOARD -->
+
+        <section id="explore" class="dashboard-section">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        EXPLORE YOUR AREA
+                    </span>
+
+                    <h2>Healthcare Explorer</h2>
+
+                    <p>
+                        Find medical facilities across Tamil Nadu.
+                    </p>
+
+                </div>
+
+                <div class="coverage-label">
+                    <span class="coverage-dot"></span>
+                    Tamil Nadu Coverage
+                </div>
+
+            </div>
+
+
+            <div class="dashboard-layout">
+
+
+                <!-- SIDEBAR -->
+
+                <aside class="sidebar">
+
+                    <h3>Find a facility</h3>
+
+
+                    <!-- SEARCH -->
+
+                    <div class="search-box">
+
+                        <span>⌕</span>
+
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Search facilities..."
+                            autocomplete="off">
+
+                    </div>
+
+
+                    <!-- CATEGORY FILTER -->
+
+                    <div class="filter-heading">
+                        <h4>Facility categories</h4>
+                    </div>
+
+
+                    <div class="category-list">
+
+                        <button
+                            class="category-btn active"
+                            data-category="all"
+                            type="button">
+                            <span>◈</span>
+                            All facilities
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="hospital"
+                            type="button">
+                            <span>✚</span>
+                            Hospitals
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="clinic"
+                            type="button">
+                            <span>♡</span>
+                            Clinics
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="pharmacy"
+                            type="button">
+                            <span>⚕</span>
+                            Pharmacies
+                        </button>
+
+                        <button
+                            class="category-btn"
+                            data-category="phc"
+                            type="button">
+                            <span>✛</span>
+                            Primary Health Centres
+                        </button>
+
+                    </div>
+
+
+                    <!-- FACILITY LIST -->
+
+                    <div class="facility-heading">
+
+                        <h4>Healthcare facilities</h4>
+
+                        <span id="resultCount">0</span>
+
+                    </div>
+
+
+                    <div id="facilityList">
+
+                        <div class="empty-state">
+
+                            <span>⌕</span>
+
+                            <p>
+                                Search for healthcare facilities.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </aside>
+
+
+                <!-- MAP PANEL -->
+
+                <div class="map-panel">
+
+
+                    <!-- MAP TOOLBAR -->
+
+                    <div class="map-toolbar">
+
+                        <div>
+
+                            <span class="map-title">
+                                Tamil Nadu Map
+                            </span>
+
+                            <span class="map-subtitle">
+                                Interactive healthcare map
+                            </span>
+
+                        </div>
+
+                        <button
+                            id="resetMapBtn"
+                            class="reset-button"
+                            type="button">
+                            Reset map
+                        </button>
+
+                    </div>
+
+
+                    <!-- LEAFLET MAP -->
+
+                    <div id="map"></div>
+
+
+                    <!-- MAP LEGEND -->
+
+                    <div class="map-legend">
+
+                        <span>
+                            <i class="legend-icon hospital-icon"></i>
+                            Hospital
+                        </span>
+
+                        <span>
+                            <i class="legend-icon clinic-icon"></i>
+                            Clinic
+                        </span>
+
+                        <span>
+                            <i class="legend-icon pharmacy-icon"></i>
+                            Pharmacy
+                        </span>
+
+                        <span>
+                            <i class="legend-icon phc-icon"></i>
+                            PHC
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- OFFLINE INFORMATION -->
+
+        <section class="offline-section">
+
+            <div class="offline-icon">⌁</div>
+
+            <div>
+
+                <h3>
+                    Healthcare access, even offline.
+                </h3>
+
+                <p>
+                    CareReach is designed to make saved healthcare
+                    information accessible even when internet
+                    connectivity is unavailable.
+                </p>
+
+            </div>
+
+            <span class="offline-badge">
+                Offline-ready design
+            </span>
+
+        </section>
+
+
+        <!-- ABOUT SECTION -->
+
+        <section id="about" class="about-section">
+
+            <span class="eyebrow">
+                ABOUT CARE REACH
+            </span>
+
+            <h2>
+                Healthcare should be accessible to everyone.
+            </h2>
+
+            <p>
+                CareReach is a healthcare mapping project designed
+                to improve access to medical facilities, especially
+                in areas with limited internet connectivity.
+            </p>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer class="footer">
+
+            <div class="brand">
+
+                <div class="brand-icon">✚</div>
+
+                <span>CareReach</span>
+
+            </div>
+
+            <p>
+                Find Care. Reach Care. Anywhere.
+            </p>
+
+            <p class="copyright">
+                © 2026 CareReach. Educational project.
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <!-- AUTHENTICATION MODAL -->
+
+    <div class="auth-modal" id="authModal">
+
+        <div class="auth-box">
+
+            <button
+                type="button"
+                class="auth-close"
+                id="authClose">
+                &times;
+            </button>
+
+            <h2 id="authTitle">Welcome to CareReach</h2>
+
+            <p id="authDescription">
+                Login to your account.
+            </p>
+
+
+            <!-- AUTHENTICATION FORM -->
+
+            <form id="authForm">
+
+                <input
+                    type="text"
+                    id="authName"
+                    placeholder="Full name"
+                    autocomplete="name"
+                    hidden>
+
+                <input
+                    type="email"
+                    id="authEmail"
+                    placeholder="Email address"
+                    autocomplete="email"
+                    required>
+
+                <input
+                    type="password"
+                    id="authPassword"
+                    placeholder="Password"
+                    autocomplete="current-password"
+                    minlength="6"
+                    required>
+
+                <button
+                    type="submit"
+                    class="auth-submit"
+                    id="authSubmit">
+                    Login
+                </button>
+
+            </form>
+
+
+            <p id="authMessage" role="status" aria-live="polite"></p>
+
+
+            <div class="auth-switch">
+
+                <span id="authSwitchText">
+                    Don't have an account?
+                </span>
+
+                <button
+                    type="button"
+                    id="authSwitchButton">
+                    Register
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- LEAFLET LIBRARY -->
+
+    <script src="assets/leaflet/leaflet.js"></script>
+
+
+    <script src="./leaflet.js"></script>
+<script src="./storage.js"></script>
+<script src="./map.js"></script>
+<script src="./healthcare.js"></script>
+<script src="./offline.js"></script>
+<script src="./app.js"></script>
+
+    <!-- FIREBASE INITIALIZATION -->
+
+    <script type="module" src="./js/firebase.js"></script>
+
+    <!-- AUTHENTICATION -->
+
+    <script type="module" src="./js/auth.js"></script>
+
+    <!-- AUTHENTICATION INTERFACE -->
+
+    <script type="module">
+
+        import {
+            registerUser,
+            loginUser,
+            logoutUser,
+            observeAuthState
+        } from "./js/auth.js";
+
+
+        // DOM ELEMENTS
+
+        const authModal =
+            document.getElementById("authModal");
+
+        const authForm =
+            document.getElementById("authForm");
+
+        const authTitle =
+            document.getElementById("authTitle");
+
+        const authDescription =
+            document.getElementById("authDescription");
+
+        const authName =
+            document.getElementById("authName");
+
+        const authEmail =
+            document.getElementById("authEmail");
+
+        const authPassword =
+            document.getElementById("authPassword");
+
+        const authSubmit =
+            document.getElementById("authSubmit");
+
+        const authMessage =
+            document.getElementById("authMessage");
+
+        const authSwitchButton =
+            document.getElementById("authSwitchButton");
+
+        const authSwitchText =
+            document.getElementById("authSwitchText");
+
+        const loginBtn =
+            document.getElementById("loginBtn");
+
+        const registerBtn =
+            document.getElementById("registerBtn");
+
+        const logoutBtn =
+            document.getElementById("logoutBtn");
+
+        const userGreeting =
+            document.getElementById("userGreeting");
+
+
+        // AUTH MODE
+
+        let authMode = "login";
+
+
+        // OPEN MODAL
+
+        function openAuthModal(mode) {
+
+            authMode = mode;
+
+            authModal.classList.add("active");
+
+            authMessage.textContent = "";
+
+            authName.hidden = mode !== "register";
+
+            authName.required = mode === "register";
+
+            authTitle.textContent =
+                mode === "register"
+                    ? "Create your CareReach account"
+                    : "Welcome to CareReach";
+
+            authDescription.textContent =
+                mode === "register"
+                    ? "Register to access your account."
+                    : "Login to your account.";
+
+            authSubmit.textContent =
+                mode === "register"
+                    ? "Create Account"
+                    : "Login";
+
+            authPassword.autocomplete =
+                mode === "register"
+                    ? "new-password"
+                    : "current-password";
+
+            authSwitchText.textContent =
+                mode === "register"
+                    ? "Already have an account?"
+                    : "Don't have an account?";
+
+            authSwitchButton.textContent =
+                mode === "register"
+                    ? "Login"
+                    : "Register";
+
+        }
+
+
+        // CLOSE MODAL
+
+        function closeAuthModal() {
+
+            authModal.classList.remove("active");
+
+            authForm.reset();
+
+            authMessage.textContent = "";
+
+        }
+
+
+        // BUTTON EVENTS
+
+        loginBtn.addEventListener("click", () => {
+
+            openAuthModal("login");
+
+        });
+
+        registerBtn.addEventListener("click", () => {
+
+            openAuthModal("register");
+
+        });
+
+        document.getElementById("authClose")
+            .addEventListener("click", closeAuthModal);
+
+
+        authModal.addEventListener("click", event => {
+
+            if (event.target === authModal) {
+
+                closeAuthModal();
+
+            }
+
+        });
+
+
+        authSwitchButton.addEventListener("click", () => {
+
+            openAuthModal(
+                authMode === "login"
+                    ? "register"
+                    : "login"
+            );
+
+        });
+
+
+        // LOGIN AND REGISTRATION
+
+        authForm.addEventListener("submit", async event => {
+
+            event.preventDefault();
+
+            authSubmit.disabled = true;
+
+            authMessage.textContent = "Please wait...";
+
+            try {
+
+                let result;
+
+                if (authMode === "register") {
+
+                    result = await registerUser(
+                        authName.value.trim(),
+                        authEmail.value.trim(),
+                        authPassword.value
+                    );
+
+                } else {
+
+                    result = await loginUser(
+                        authEmail.value.trim(),
+                        authPassword.value
+                    );
+
+                }
+
+                authMessage.textContent = result.message;
+
+                if (result.success) {
+
+                    closeAuthModal();
+
+                }
+
+            } catch (error) {
+
+                console.error("Authentication interface error:", error);
+
+                authMessage.textContent =
+                    "Something went wrong. Please try again.";
+
+            } finally {
+
+                authSubmit.disabled = false;
+
+            }
+
+        });
+
+
+        // LOGOUT
+
+        logoutBtn.addEventListener("click", async () => {
+
+            const result = await logoutUser();
+
+            if (!result.success) {
+
+                alert(result.message);
+
+            }
+
+        });
+
+
+        // OBSERVE AUTHENTICATION STATE
+
+        observeAuthState(user => {
+
+            if (user) {
+
+                loginBtn.hidden = true;
+
+                registerBtn.hidden = true;
+
+                logoutBtn.hidden = false;
+
+                userGreeting.hidden = false;
+
+                userGreeting.textContent =
+                    "Hello, " +
+                    (user.displayName || user.email);
+
+            } else {
+
+                loginBtn.hidden = false;
+
+                registerBtn.hidden = false;
+
+                logoutBtn.hidden = true;
+
+                userGreeting.hidden = true;
+
+                userGreeting.textContent = "";
+
+            }
+
+        });
+
+
+        console.log(
+            "CareReach Authentication Interface Loaded!"
+        );
+
+    </script>
+
+</body>
+
+</html>
