@@ -13,6 +13,7 @@ const map = L.map('map').setView(
 );
 
 // OpenStreetMap tiles - No API key required
+// OpenStreetMap tiles - No API key required
 L.tileLayer(
     'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     {
