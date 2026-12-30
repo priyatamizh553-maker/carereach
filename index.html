@@ -6,26 +6,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="theme-color" content="#123B63">
+    <meta name="theme-color" content="#20213D">
     <meta name="description"
         content="CareReach helps people discover hospitals, clinics, pharmacies and primary health centres across Tamil Nadu.">
 
     <title>CareReach | Healthcare Access Made Easier</title>
-<link rel="icon" type="image/svg+xml" href="./favicon.svg">
-    <!-- PWA -->
+
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <link rel="manifest" href="manifest.json">
 
     <link rel="stylesheet" href="./leaflet.css">
-<link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./style.css">
 
     <style>
-        /* Authentication popup */
+        /* =================================
+           AUTHENTICATION MODAL
+        ================================= */
 
         .auth-modal {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.65);
+            background: rgba(10, 11, 28, 0.82);
+            backdrop-filter: blur(7px);
             z-index: 10000;
             justify-content: center;
             align-items: center;
@@ -37,76 +40,148 @@
         }
 
         .auth-box {
-            background: white;
+            background: #292B49;
             width: 100%;
             max-width: 420px;
-            padding: 30px;
-            border-radius: 16px;
+            padding: 34px;
+            border-radius: 18px;
             position: relative;
-            color: #123B63;
+            color: #F5F4FF;
+            border: 1px solid #514F79;
+            box-shadow: 0 20px 65px rgba(0, 0, 0, 0.4);
+            animation: authAppear 0.3s ease;
+        }
+
+        @keyframes authAppear {
+            from {
+                opacity: 0;
+                transform: translateY(15px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
 
         .auth-box h2 {
+            color: #F5F4FF;
             margin-bottom: 10px;
+            font-size: 23px;
+        }
+
+        .auth-box > p {
+            color: #B9BBD2;
+            line-height: 1.6;
         }
 
         .auth-box input {
             display: block;
             width: 100%;
-            padding: 13px;
-            margin: 12px 0;
-            border: 1px solid #ddd;
-            border-radius: 8px;
+            padding: 14px;
+            margin: 14px 0;
+            background: #1C1D36;
+            border: 1px solid #484A70;
+            border-radius: 9px;
             box-sizing: border-box;
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 14px;
+            outline: none;
+            transition: 0.25s;
+        }
+
+        .auth-box input::placeholder {
+            color: #A5A7C1;
+        }
+
+        .auth-box input:focus {
+            border-color: #C8F000;
+            box-shadow: 0 0 0 3px rgba(200, 240, 0, 0.12);
         }
 
         .auth-submit {
             width: 100%;
-            padding: 13px;
+            padding: 14px;
             margin-top: 12px;
-            background: #123B63;
-            color: white;
+            background: #C8F000;
+            color: #20213D;
             border: none;
-            border-radius: 8px;
+            border-radius: 9px;
             cursor: pointer;
+            font-size: 14px;
+            font-weight: 800;
+            transition: 0.25s;
+        }
+
+        .auth-submit:hover {
+            background: #DFFF45;
+            transform: translateY(-2px);
+        }
+
+        .auth-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
         }
 
         .auth-close {
             position: absolute;
-            right: 15px;
+            right: 16px;
             top: 12px;
             border: none;
             background: none;
-            font-size: 25px;
+            color: #B9BBD2;
+            font-size: 27px;
             cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .auth-close:hover {
+            color: #F05B64;
         }
 
         .auth-switch {
-            margin-top: 15px;
+            margin-top: 20px;
             text-align: center;
-            font-size: 14px;
+            font-size: 13px;
+            color: #B9BBD2;
         }
 
         .auth-switch button {
             background: none;
             border: none;
-            color: #1768a5;
+            color: #C8F000;
             cursor: pointer;
-            font-weight: bold;
+            font-weight: 800;
+            font-family: inherit;
+        }
+
+        .auth-switch button:hover {
+            color: #DFFF45;
         }
 
         #authMessage {
-            margin-top: 12px;
-            font-size: 14px;
+            margin-top: 14px;
+            font-size: 13px;
+            color: #C8F000;
+            line-height: 1.5;
         }
 
         #userGreeting {
-            color: #123B63;
-            font-weight: bold;
+            color: #C8F000;
+            font-weight: 700;
+            font-size: 13px;
         }
 
         [hidden] {
             display: none !important;
+        }
+
+        @media (max-width: 480px) {
+            .auth-box {
+                padding: 27px 22px;
+            }
         }
     </style>
 
@@ -172,7 +247,6 @@
 
     <main class="main-container" id="home">
 
-
         <!-- HERO SECTION -->
 
         <section class="hero">
@@ -194,7 +268,7 @@
                 </p>
 
                 <a href="#explore" class="explore-button">
-                    Explore Healthcare <span>→</span>
+                    Explore Healthcare <span>&rarr;</span>
                 </a>
 
             </div>
@@ -241,13 +315,11 @@
 
             <div class="dashboard-layout">
 
-
                 <!-- SIDEBAR -->
 
                 <aside class="sidebar">
 
                     <h3>Find a facility</h3>
-
 
                     <!-- SEARCH -->
 
@@ -269,7 +341,6 @@
                     <div class="filter-heading">
                         <h4>Facility categories</h4>
                     </div>
-
 
                     <div class="category-list">
 
@@ -347,7 +418,6 @@
                 <!-- MAP PANEL -->
 
                 <div class="map-panel">
-
 
                     <!-- MAP TOOLBAR -->
 
@@ -567,24 +637,27 @@
     <!-- LEAFLET LIBRARY -->
 
     <script src="./leaflet.js"></script>
-<script src="./storage.js"></script>
-<script src="./map.js"></script>
-<script src="./libs/pmtiles.js"></script>
-<script src="./libs/protomaps-leaflet.js"></script>
-<script src="./offline-map.js"></script>
-<script src="./healthcare-data.js"></script>
-<script src="./healthcare.js"></script>
-<script src="./offline.js"></script>
-<script src="./app.js"></script>
-<script src="./map-places.js"></script>
+    <script src="./storage.js"></script>
+    <script src="./map.js"></script>
+    <script src="./libs/pmtiles.js"></script>
+    <script src="./libs/protomaps-leaflet.js"></script>
+    <script src="./offline-map.js"></script>
+    <script src="./healthcare-data.js"></script>
+    <script src="./healthcare.js"></script>
+    <script src="./offline.js"></script>
+    <script src="./app.js"></script>
+    <script src="./map-places.js"></script>
+
 
     <!-- FIREBASE INITIALIZATION -->
 
     <script type="module" src="./js/firebase.js"></script>
 
+
     <!-- AUTHENTICATION -->
 
     <script type="module" src="./js/auth.js"></script>
+
 
     <!-- AUTHENTICATION INTERFACE -->
 
@@ -792,7 +865,10 @@
 
             } catch (error) {
 
-                console.error("Authentication interface error:", error);
+                console.error(
+                    "Authentication interface error:",
+                    error
+                );
 
                 authMessage.textContent =
                     "Something went wrong. Please try again.";

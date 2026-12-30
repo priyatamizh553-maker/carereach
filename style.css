@@ -939,3 +939,488 @@ body {
     background: #eeeeee;
     color: #555555;
 }
+
+/* =========================================
+   CAREREACH - LIME + INDIGO + VIOLET THEME
+========================================= */
+
+:root {
+    --navy: #C8F000;
+    --blue: #7564D8;
+    --teal: #C8F000;
+    --light-teal: #343552;
+    --background: #17182D;
+    --white: #292B49;
+    --text: #F5F4FF;
+    --muted: #B9BBD2;
+    --border: #424465;
+}
+
+/* GLOBAL */
+body {
+    background: #17182D;
+    color: #F5F4FF;
+}
+
+/* NAVBAR */
+.navbar {
+    background: #20213D;
+    border-bottom: 1px solid #424465;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.2);
+}
+
+.brand {
+    color: #F5F4FF;
+}
+
+.brand-icon {
+    background: #C8F000;
+    color: #20213D;
+}
+
+.nav-link {
+    color: #B9BBD2;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: #C8F000;
+}
+
+/* BUTTONS */
+.location-button,
+.explore-button {
+    background: #C8F000;
+    color: #20213D;
+    font-weight: 800;
+}
+
+.location-button:hover,
+.explore-button:hover {
+    background: #DFFF45;
+}
+
+/* HERO */
+.hero {
+    background: linear-gradient(
+        120deg,
+        #20213D 0%,
+        #34315D 65%,
+        #493B78 100%
+    );
+    border: 1px solid #514A7C;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+}
+
+.hero .eyebrow,
+.hero h1 span {
+    color: #C8F000;
+}
+
+.hero p {
+    color: #D6D6EA;
+}
+
+.hero-visual {
+    border-color: rgba(200,240,0,0.3);
+    background: rgba(200,240,0,0.06);
+}
+
+.visual-circle {
+    background: rgba(200,240,0,0.12);
+}
+
+.medical-symbol {
+    color: #C8F000;
+}
+
+/* HEADINGS */
+.section-heading h2,
+.about-section h2 {
+    color: #F5F4FF;
+}
+
+.section-heading p,
+.about-section p {
+    color: #B9BBD2;
+}
+
+.coverage-label {
+    background: #343552;
+    color: #D9F56B;
+}
+
+.coverage-dot {
+    background: #C8F000;
+}
+
+/* SIDEBAR */
+.sidebar {
+    background: #292B49;
+    border: 1px solid #424465;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+.sidebar h3,
+.sidebar h4 {
+    color: #F5F4FF;
+}
+
+.search-box {
+    background: #1C1D36;
+    border-color: #484A70;
+    color: #C8F000;
+}
+
+.search-box input {
+    color: #FFFFFF;
+}
+
+.search-box input::placeholder {
+    color: #A5A7C1;
+}
+
+.category-btn {
+    color: #D0D0E2;
+}
+
+.category-btn span {
+    color: #C8F000;
+}
+
+.category-btn:hover,
+.category-btn.active {
+    background: #3B3D60;
+    color: #DFFF45;
+}
+
+.facility-heading {
+    border-color: #424465;
+}
+
+.facility-heading span {
+    background: #3B3D60;
+    color: #DFFF45;
+}
+
+/* FACILITY CARDS */
+.facility-card {
+    background: #343654;
+    border-color: #505278;
+}
+
+.facility-card:hover {
+    background: #404269;
+    border-color: #C8F000;
+    transform: translateY(-3px);
+}
+
+.facility-card strong {
+    color: #FFFFFF;
+}
+
+.facility-card span {
+    background: #41446B;
+    color: #DFFF45;
+}
+
+.facility-card p {
+    color: #C1C2D8;
+}
+
+/* MAP PANEL */
+.map-panel {
+    background: #292B49;
+    border-color: #424465;
+}
+
+.map-title {
+    color: #FFFFFF;
+}
+
+.map-subtitle {
+    color: #B9BBD2;
+}
+
+.reset-button {
+    background: #3B3D60;
+    color: #DFFF45;
+    border: 1px solid #62658E;
+}
+
+.reset-button:hover {
+    background: #C8F000;
+    color: #20213D;
+}
+
+.map-legend span {
+    color: #D0D0E2;
+}
+
+/* KEEP MAP LIGHT FOR GEOGRAPHICAL READABILITY */
+#map {
+    background: #EAF0F3;
+}
+
+/* OFFLINE SECTION */
+.offline-section {
+    background: #292B49;
+    border: 1px solid #424465;
+}
+
+.offline-icon {
+    background: #3B3D60;
+    color: #C8F000;
+}
+
+.offline-section h3 {
+    color: #FFFFFF;
+}
+
+.offline-section p {
+    color: #C1C2D8;
+}
+
+.offline-badge {
+    background: #3B3D60;
+    color: #DFFF45;
+}
+
+/* FOOTER */
+.footer {
+    border-color: #424465;
+}
+
+.footer .brand {
+    color: #FFFFFF;
+}
+
+.footer p {
+    color: #B9BBD2;
+}
+
+/* OWNERSHIP BADGES */
+.facility-ownership.government {
+    background: #263E36;
+    color: #A4E8B9;
+}
+
+.facility-ownership.private {
+    background: #41446B;
+    color: #C9C0FF;
+}
+
+.facility-ownership.unknown {
+    background: #424465;
+    color: #E0E0F0;
+}
+
+/* ALERT ACCENTS */
+.status-dot.offline {
+    background: #F05B64;
+}
+
+.network-status .status-dot.offline {
+    color: #F05B64;
+}
+
+/* ACCESSIBILITY */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 2px solid #C8F000;
+    outline-offset: 3px;
+}
+
+/* MOBILE */
+@media (max-width: 650px) {
+    .hero {
+        background: linear-gradient(
+            140deg,
+            #20213D,
+            #493B78
+        );
+    }
+}
+
+/* =========================================
+   CARE REACH - PREMIUM HERO ENHANCEMENT
+========================================= */
+
+.hero {
+    min-height: 340px;
+    padding: 55px 60px;
+    border-radius: 22px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    background:
+        radial-gradient(circle at 85% 20%,
+            rgba(117,100,216,0.28),
+            transparent 35%),
+        linear-gradient(120deg, #20213D, #34315D);
+
+    border: 1px solid #514A7C;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.25);
+}
+
+/* Decorative lime glow */
+.hero::before {
+    content: "";
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,240,0,0.18);
+    right: 8%;
+    top: -100px;
+    z-index: -1;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: rgba(200,240,0,0.045);
+    right: 15%;
+    bottom: -110px;
+    z-index: -1;
+}
+
+/* Hero text */
+.hero-content {
+    max-width: 650px;
+}
+
+.hero .eyebrow {
+    color: #C8F000;
+    letter-spacing: 2.5px;
+    font-size: 11px;
+    margin-bottom: 18px;
+}
+
+.hero h1 {
+    font-size: clamp(36px, 4vw, 52px);
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+    margin-bottom: 20px;
+}
+
+.hero h1 span {
+    color: #C8F000;
+}
+
+.hero p {
+    color: #D6D6EA;
+    font-size: 15px;
+    line-height: 1.9;
+    max-width: 490px;
+}
+
+/* Explore button */
+.explore-button {
+    margin-top: 8px;
+    padding: 15px 23px;
+    border-radius: 9px;
+    background: #C8F000;
+    color: #20213D;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 6px 20px rgba(200,240,0,0.15);
+    transition: all 0.3s ease;
+}
+
+.explore-button:hover {
+    background: #DFFF45;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(200,240,0,0.25);
+}
+
+/* Hero visual */
+.hero-visual {
+    width: 245px;
+    height: 245px;
+    margin-right: 45px;
+    border: 1px solid rgba(200,240,0,0.3);
+    background: rgba(117,100,216,0.12);
+    box-shadow: 0 0 55px rgba(117,100,216,0.18);
+    animation: heroFloat 5s ease-in-out infinite;
+}
+
+.visual-circle {
+    width: 175px;
+    height: 175px;
+    background: linear-gradient(145deg, #3B3B70, #292B49);
+    border: 1px solid rgba(200,240,0,0.2);
+}
+
+.medical-symbol {
+    color: #C8F000;
+    font-size: 72px;
+}
+
+.visual-text {
+    color: #F5F4FF;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+/* Floating animation */
+@keyframes heroFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+/* Dashboard heading */
+.dashboard-section {
+    margin-top: 55px;
+}
+
+.section-heading {
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    font-size: 29px;
+    letter-spacing: -0.5px;
+}
+
+.section-heading .eyebrow {
+    color: #C8F000;
+}
+
+/* Mobile adjustments */
+@media (max-width: 650px) {
+    .hero {
+        padding: 35px 23px;
+        min-height: 300px;
+    }
+
+    .hero h1 {
+        font-size: 35px;
+    }
+
+    .hero p {
+        font-size: 13px;
+    }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .hero-visual {
+        animation: none;
+    }
+
+    .explore-button {
+        transition: none;
+    }
+}
+
