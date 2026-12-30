@@ -4,7 +4,7 @@
 
 // Increase this number when the list of files below changes
 const CACHE_PREFIX = 'carereach-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'v5';
+const CACHE_NAME = CACHE_PREFIX + 'v6';
 
 // The files that index.html really loads
 const APP_FILES = [
@@ -18,6 +18,7 @@ const APP_FILES = [
     './libs/pmtiles.js',
     './libs/protomaps-leaflet.js',
     './offline-map.js',
+    './map-places.js',
     './healthcare-data.js',
     './healthcare.js',
     './offline.js',
