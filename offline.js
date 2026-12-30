@@ -36,24 +36,58 @@ async function registerCareReachServiceWorker() {
 }
 
 
-// Display network information
-function checkOfflineStatus() {
+// Small public address used only to test the internet connection
+const CONNECTION_TEST_URL = 'https://www.gstatic.com/generate_204';
 
-    const status = document.getElementById('networkStatus');
 
-    const dot = status.querySelector('.status-dot');
+// navigator.onLine can say "online" without internet, so test it
+async function hasInternet() {
 
-    if (navigator.onLine) {
+    if (!navigator.onLine) {
+        return false;
+    }
 
-        dot.className = 'status-dot online';
-        status.lastChild.textContent = ' Online';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
 
-    } else {
+    try {
 
-        dot.className = 'status-dot offline';
-        status.lastChild.textContent = ' Offline';
+        await fetch(CONNECTION_TEST_URL, {
+            mode: 'no-cors',
+            cache: 'no-store',
+            signal: controller.signal
+        });
+
+        return true;
+
+    } catch (error) {
+
+        return false;
+
+    } finally {
+
+        clearTimeout(timer);
 
     }
+
+}
+
+
+// Display network information
+async function checkOfflineStatus() {
+
+    const online = await hasInternet();
+
+    const status = document.getElementById('networkStatus');
+    const dot = status.querySelector('.status-dot');
+
+    dot.className = online ? 'status-dot online' : 'status-dot offline';
+    status.lastChild.textContent = online ? ' Online' : ' Offline';
+
+    // Tell the map which background to use
+    window.dispatchEvent(
+        new CustomEvent('carereach:connection', { detail: { online } })
+    );
 
 }
 
@@ -62,6 +96,9 @@ function checkOfflineStatus() {
 window.addEventListener('online', checkOfflineStatus);
 
 window.addEventListener('offline', checkOfflineStatus);
+
+// Check again every 15 seconds
+setInterval(checkOfflineStatus, 15000);
 
 
 // Initialize offline features
