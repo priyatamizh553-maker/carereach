@@ -112,12 +112,59 @@ async function readHealthPlaces() {
 }
 
 
+// Turn one saved entry into a facility
+function makePlace([name, kind, latitude, longitude]) {
+
+    let category = detectFacilityCategory(name);
+
+    if (kind === 'pharmacy' || kind === 'chemist') {
+        category = 'pharmacy';
+    } else if (kind === 'clinic' || kind === 'doctors') {
+        category = 'clinic';
+    }
+
+    return {
+        id: 'osm-' + name + latitude.toFixed(4) + longitude.toFixed(4),
+        name: name,
+        category: category,
+        latitude: latitude,
+        longitude: longitude,
+        address: 'Map location (OpenStreetMap)',
+        phone: 'Not listed'
+    };
+
+}
+
+
+// Use the Tamil Nadu pins file if it has been added
+async function readTamilNaduPlaces() {
+
+    try {
+
+        const response = await fetch('./maps/tn-health.json');
+
+        if (response.ok) {
+            return (await response.json()).map(makePlace);
+        }
+
+    } catch (error) {
+
+        console.warn('Tamil Nadu pins file not available:', error.message);
+
+    }
+
+    // Otherwise read the Chengalpattu map file
+    return readHealthPlaces();
+
+}
+
+
 // Add the places to the list and show their pins
 async function addHealthPlaces() {
 
     try {
 
-        const places = await readHealthPlaces();
+        const places = await readTamilNaduPlaces();
 
         // Put places with pins at the top of the list
         healthcareFacilities.unshift(...places);

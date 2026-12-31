@@ -529,7 +529,7 @@ function displayHealthcareFacilities() {
     // Create facility cards
 
     facilityList.innerHTML =
-        filteredFacilities.map(facility => {
+        filteredFacilities.slice(0, 100).map(facility => {
 
             const id =
                 escapeHealthcareText(facility.id);

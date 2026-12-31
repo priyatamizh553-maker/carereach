@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CareReach - Make Tamil Nadu pins file</title>
+</head>
+<body style="font-family: sans-serif; max-width: 600px; margin: 40px auto;">
+
+<h2>Make the Tamil Nadu pins file</h2>
+<p>Choose the file <b>tn-full.pmtiles</b>. Keep this tab open until it finishes.</p>
+<input type="file" id="mapFile" accept=".pmtiles">
+<p id="status"></p>
+
+<script src="./libs/pmtiles.js"></script>
+<script src="./libs/protomaps-leaflet.js"></script>
+<script>
+const KINDS = ['hospital', 'clinic', 'doctors', 'pharmacy', 'chemist'];
+const status = document.getElementById('status');
+
+const lonToTile = (lon, z) => Math.floor((lon + 180) / 360 * 2 ** z);
+const latToTile = (lat, z) => Math.floor(
+    (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * 2 ** z
+);
+
+async function extract(file) {
+
+    const archive = new pmtiles.PMTiles({
+        getKey: () => file.name,
+        getBytes: async (offset, length) => ({
+            data: await file.slice(offset, offset + length).arrayBuffer()
+        })
+    });
+
+    const header = await archive.getHeader();
+    const zoom = header.maxZoom;
+    const source = new protomapsL.PmtilesSource(archive, false);
+    const places = new Map();
+
+    const firstX = lonToTile(header.minLon, zoom);
+    const lastX = lonToTile(header.maxLon, zoom);
+
+    for (let x = firstX; x <= lastX; x++) {
+
+        status.textContent = 'Working: ' +
+            Math.round((x - firstX) / (lastX - firstX + 1) * 100) +
+            '% done, ' + places.size + ' places found';
+
+        for (let y = latToTile(header.maxLat, zoom);
+            y <= latToTile(header.minLat, zoom); y++) {
+
+            const tile = await source.get({ z: zoom, x: x, y: y }, 1);
+
+            (tile.get('pois') || []).forEach(feature => {
+
+                const kind = feature.props.kind;
+                const name = feature.props['name:en'] || feature.props.name;
+
+                if (!KINDS.includes(kind) || !name) return;
+
+                const point = feature.geom[0][0];
+                const lon = (x + point.x) / 2 ** zoom * 360 - 180;
+                const lat = Math.atan(Math.sinh(
+                    Math.PI * (1 - 2 * (y + point.y) / 2 ** zoom)
+                )) * 180 / Math.PI;
+
+                if (lon < header.minLon || lon > header.maxLon ||
+                    lat < header.minLat || lat > header.maxLat) return;
+
+                const place = [name, kind, +lat.toFixed(5), +lon.toFixed(5)];
+
+                places.set(name + lat.toFixed(4) + lon.toFixed(4), place);
+
+            });
+
+        }
+
+    }
+
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(
+        [JSON.stringify([...places.values()])],
+        { type: 'application/json' }
+    ));
+    link.download = 'tn-health.json';
+    link.textContent = 'Download tn-health.json';
+    link.click();
+
+    status.textContent = 'Finished: ' + places.size + ' places. ';
+    status.append(link);
+
+}
+
+document.getElementById('mapFile').addEventListener('change', event => {
+
+    extract(event.target.files[0]).catch(error => {
+        status.textContent = 'Error: ' + error.message;
+    });
+
+});
+</script>
+</body>
+</html>

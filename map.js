@@ -7,7 +7,7 @@
 const tamilNaduCenter = [10.7905, 78.7047];
 
 // Initialize Leaflet map
-const map = L.map('map').setView(
+const map = L.map('map', { preferCanvas: true }).setView(
     tamilNaduCenter,
     7
 );

@@ -4,7 +4,7 @@
 
 // Increase this number when the list of files below changes
 const CACHE_PREFIX = 'carereach-shell-';
-const CACHE_NAME = CACHE_PREFIX + 'v6';
+const CACHE_NAME = CACHE_PREFIX + 'v7';
 
 // The files that index.html really loads
 const APP_FILES = [
@@ -46,6 +46,11 @@ self.addEventListener('install', event => {
             await cache.addAll(
                 APP_FILES.map(file => new Request(file, { cache: 'reload' }))
             );
+
+            // Added only after you create it
+            await cache.add('./maps/tn-health.json').catch(() => {
+                console.warn('Tamil Nadu pins file not saved yet.');
+            });
 
             // The map is optional: the app still installs without it
             await cache.add('./maps/chengalpattu.pmtiles').catch(() => {
